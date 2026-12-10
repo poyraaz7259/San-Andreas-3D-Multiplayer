@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>San Andreas 3D - Mini Şehir v10</title>
+<style>
+  *{box-sizing:border-box} html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#87bde8;font-family:system-ui,Arial;touch-action:none}
+  canvas{display:block}
+  #hud{position:fixed;inset:0;pointer-events:none;color:white;text-shadow:0 2px 4px #000;font-weight:800;display:none}
+  #brand{position:absolute;top:12px;left:14px;font-size:18px;letter-spacing:1px}
+  #stats{position:absolute;top:40px;left:14px;font-size:13px;line-height:1.62}
+  #hpWrap{margin-top:4px;width:162px;height:14px;background:#111b;border:1.5px solid #ffffffaa;border-radius:7px;overflow:hidden;position:relative}
+  #hpFill{width:100%;height:100%;background:linear-gradient(90deg,#e03131,#ff6b6b);transition:width 0.15s}
+  #hpText{position:absolute;inset:0;font-size:10px;line-height:11px;text-align:center;color:#fff;text-shadow:0 1px 2px #000}
+  #carHpWrap{margin-top:4px;width:162px;height:11px;background:#111b;border:1.5px solid #66d9e8aa;border-radius:6px;overflow:hidden;position:relative;display:none}
+  #carHpFill{width:100%;height:100%;background:linear-gradient(90deg,#1c7ed6,#4dabf7);transition:width 0.15s}
+  #carHpText{position:absolute;inset:0;font-size:9px;line-height:9px;text-align:center;color:#fff;text-shadow:0 1px 2px #000}
+  #mission{position:absolute;top:12px;right:12px;background:#111b;padding:9px 12px;border:1px solid #ffffff55;border-radius:10px;font-size:12px;max-width:48%;text-align:right}
+  #minimapWrap{position:absolute;top:76px;right:12px;width:104px;height:104px;border-radius:50%;border:2.5px solid #ffffffbb;background:#101c28cc;overflow:hidden;box-shadow:0 4px 12px #0008}
+  #minimap{width:100%;height:100%;display:block}
+  #robberyBarWrap{position:fixed;top:18%;left:50%;transform:translateX(-50%);width:250px;background:#111d2be6;border:1.5px solid #ffd447;border-radius:12px;padding:8px 12px;display:none;z-index:4;text-align:center}
+  #robberyBarLabel{font-size:12px;color:#ffd447;margin-bottom:5px}
+  #robberyBarOuter{width:100%;height:10px;background:#0a1118;border-radius:6px;overflow:hidden}
+  #robberyBarInner{width:0%;height:100%;background:linear-gradient(90deg,#f59f00,#ffd447);transition:width 0.1s}
+  #mpBadge{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:#0f2438cc;border:1px solid #4cc9f088;color:#90e0ef;padding:4px 11px;border-radius:999px;font-size:11px;font-weight:800;display:none;z-index:4}
+
+  /* Phone Overlay */
+  #phoneModal{position:fixed;right:16px;bottom:86px;width:236px;background:rgba(12,19,31,0.95);border:2px solid #4cc9f0aa;border-radius:22px;padding:12px;color:#fff;z-index:5;display:none;pointer-events:auto;box-shadow:0 14px 34px rgba(0,0,0,0.65)}
+  #phoneTop{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#90e0ef;margin-bottom:8px;border-bottom:1px solid #ffffff22;padding-bottom:5px}
+  #phoneClose{background:#e03131;color:#fff;border:0;border-radius:7px;padding:2px 7px;font-size:10px;font-weight:900;cursor:pointer}
+  .phoneAppBtn{display:block;width:100%;text-align:left;background:#1b2d45;color:#eef6ff;border:1px solid #ffffff24;border-radius:10px;padding:7px 9px;margin-top:5px;font-size:11px;font-weight:800;cursor:pointer}
+  .phoneAppBtn:active{background:#345c91}
+  #phoneStatus{margin-top:8px;font-size:10.5px;color:#ffd447;background:#09101a;padding:6px 8px;border-radius:8px;min-height:28px;line-height:1.35}
+
+  /* Appearance & Multiplayer Modals */
+  .overlayModal{position:fixed;inset:0;background:rgba(6,12,22,0.86);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:8;padding:18px}
+  .modalCard{width:100%;max-width:420px;background:#111d30;border:1.5px solid #ffd44766;border-radius:18px;padding:20px;color:#fff;box-shadow:0 18px 40px rgba(0,0,0,0.7)}
+  .modalCard h2{margin:0 0 10px;font-size:20px;color:#ffd447}
+  .optRow{margin:10px 0}
+  .optLabel{display:block;font-size:12px;font-weight:800;color:#cfe0f5;margin-bottom:5px}
+  .swatchGroup{display:flex;gap:8px;flex-wrap:wrap}
+  .swatch{width:28px;height:28px;border-radius:50%;border:2px solid #ffffff66;cursor:pointer}
+  .swatch.active{border-color:#ffd447;transform:scale(1.12)}
+  .choiceGroup{display:flex;gap:6px;flex-wrap:wrap}
+  .choiceBtn{background:#1b2e4a;color:#dce8f8;border:1px solid #ffffff30;border-radius:9px;padding:6px 10px;font-size:11.5px;font-weight:800;cursor:pointer}
+  .choiceBtn.active{background:#ffd447;color:#141b26;border-color:#ffd447}
+  .modalCard input{width:100%;background:#0a121e;color:#fff;border:1px solid #ffffff38;border-radius:10px;padding:9px 11px;font-size:12.5px;margin-top:4px}
+  .modalActions{display:flex;gap:8px;margin-top:14px}
+  .modalActions button{flex:1;border:0;border-radius:11px;padding:10px 12px;font-weight:900;font-size:12.5px;cursor:pointer}
+  .btnGold{background:linear-gradient(180deg,#ffe066,#f5be28);color:#18202c}
+  .btnGhost{background:#243854;color:#eef4fc}
+
+  #crosshair{position:fixed;left:50%;top:46%;width:24px;height:24px;transform:translate(-50%,-50%);pointer-events:none;z-index:2;transition:transform 0.08s}
+  #crosshair::before,#crosshair::after{content:"";position:absolute;background:#ffffffdd;box-shadow:0 0 3px #000}
+  #crosshair::before{left:11px;top:2px;width:2px;height:20px}
+  #crosshair::after{top:11px;left:2px;width:20px;height:2px}
+  #crosshair .dot{position:absolute;left:10px;top:10px;width:4px;height:4px;border-radius:50%;background:#ff4444}
+  #damageFlash{position:fixed;inset:0;background:radial-gradient(circle,transparent 45%,#d9042988 100%);opacity:0;pointer-events:none;transition:opacity 0.15s;z-index:3}
+  #healFlash{position:fixed;inset:0;background:radial-gradient(circle,transparent 50%,#2ecc7166 100%);opacity:0;pointer-events:none;transition:opacity 0.2s;z-index:3}
+  #hint{position:absolute;bottom:16%;left:50%;transform:translateX(-50%);font-size:12px;background:#0009;padding:7px 10px;border-radius:8px;white-space:nowrap}
+  #dpad{position:absolute;left:20px;bottom:16px;width:154px;height:142px;pointer-events:none}
+  .dkey{position:absolute;width:48px;height:48px;border:1px solid #ffffffbb;border-radius:11px;background:#182b45bb;color:white;font-size:22px;font-weight:900;pointer-events:auto;touch-action:none;user-select:none}
+  .dkey:active{background:#e2b936;color:#172033}
+  .dkey.up{left:53px;top:0}.dkey.left{left:0;top:48px}.dkey.down{left:53px;top:48px}.dkey.right{left:106px;top:48px}
+  .btn{position:absolute;right:22px;width:68px;height:68px;border-radius:50%;border:2px solid #fff;background:#182b45b8;color:white;font-weight:900;font-size:12px;pointer-events:auto;touch-action:none;user-select:none;transition:transform 0.06s}
+  .btn:active{transform:scale(0.92)}
+  #action{bottom:26px;right:24px} #sprint{bottom:105px;width:58px;height:58px;right:100px}
+  #fire{bottom:108px;right:22px;background:#b82828ee;box-shadow:0 0 12px #ff444466}
+  #fire:active{background:#ff5522}
+  .btn.small{width:54px;height:42px;border-radius:12px;font-size:10px}
+  #phoneBtn{right:174px;bottom:21px;background:#2b4c7e dd}
+  #draw{right:174px;bottom:68px;background:#235a42dd}
+  #switch{right:174px;bottom:115px;background:#345c91dd}
+  #drop{right:174px;bottom:162px;background:#6b4a32dd}
+  #desktop{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);font-size:11px;opacity:.8;white-space:nowrap}
+  #rotate{display:none;position:fixed;inset:0;z-index:9;background:#07111d;color:white;align-items:center;justify-content:center;text-align:center;padding:28px;font-weight:800}
+  #rotate .symbol{font-size:48px;display:block;margin-bottom:12px}
+  @media (orientation:portrait){#rotate{display:flex} #hud{display:none} #start{display:none} #deathScreen{display:none !important}}
+
+  /* Main Menu & Skyline Background */
+  #start,#deathScreen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:white;z-index:6;text-align:center;padding:20px}
+  #start{
+    background:
+      radial-gradient(circle at 72% 24%, rgba(255, 204, 112, 0.42), transparent 36%),
+      radial-gradient(circle at 22% 78%, rgba(255, 112, 67, 0.25), transparent 42%),
+      linear-gradient(180deg, #091324 0%, #152947 45%, #2b3a55 76%, #131924 100%);
+    overflow:hidden;
+  }
+  #menuBackdrop{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+  #deathScreen{display:none;background:#1a0508e6;z-index:7}
+  .panel{position:relative;z-index:1;max-width:390px;width:100%;background:rgba(15, 25, 42, 0.86);backdrop-filter:blur(8px);border:1.5px solid rgba(255, 212, 71, 0.45);border-radius:20px;padding:22px 22px;box-shadow:0 18px 42px rgba(0,0,0,0.65)}
+  #deathScreen .panel{background:#290c11e8;border-color:#ff4d4d66;backdrop-filter:none}
+  .panel h1{margin:0 0 6px;font-size:27px;letter-spacing:1px}
+  .panel .tag{display:inline-block;font-size:11px;font-weight:900;color:#ffd447;background:#ffd44722;border:1px solid #ffd44755;padding:2px 9px;border-radius:999px;margin-bottom:8px}
+  #deathScreen h1{color:#ff4d4d;font-size:32px;letter-spacing:2px}
+  .panel p{font-size:13px;line-height:1.5;color:#dce6f5;margin:6px 0 12px}
+  .panel button{display:block;width:100%;border:0;border-radius:12px;background:linear-gradient(180deg,#ffe066,#f5be28);color:#18202c;font-weight:900;font-size:14.5px;padding:11px 18px;margin-top:7px;cursor:pointer;box-shadow:0 4px 14px rgba(245,190,40,0.35);transition:transform 0.08s}
+  .panel button:active{transform:scale(0.97)}
+  .panel button.secondary{background:rgba(255,255,255,0.12);color:#eef4fc;border:1px solid rgba(255,255,255,0.28);box-shadow:none;font-size:13px;padding:9px 14px}
+  #deathScreen button{background:linear-gradient(180deg,#ff6b6b,#d92b2b);color:#fff;box-shadow:0 4px 14px rgba(217,43,43,0.4)}
+  #deathScreen button.menuBtn{background:rgba(255,255,255,0.14);color:#ffe4e4;border:1px solid rgba(255,255,255,0.3);box-shadow:none;font-size:13px;padding:9px 14px}
+  @media(min-width:800px){.pad,.btn{opacity:.88} #desktop{bottom:8px}}
+</style>
+</head>
+<body>
+<div id="rotate"><div><span class="symbol">📱↻</span>Oyunu oynamak için telefonu yatay çevir</div></div>
+
+<div id="start">
+  <svg id="menuBackdrop" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMax slice">
+    <defs>
+      <linearGradient id="sunGlow" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#ffd27d" stop-opacity="0.85"/>
+        <stop offset="100%" stop-color="#ff7b54" stop-opacity="0"/>
+      </linearGradient>
+      <linearGradient id="bldgFar" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#1b2c47"/>
+        <stop offset="100%" stop-color="#0d1626"/>
+      </linearGradient>
+      <linearGradient id="bldgNear" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#132036"/>
+        <stop offset="100%" stop-color="#080e18"/>
+      </linearGradient>
+    </defs>
+    <circle cx="860" cy="145" r="54" fill="#ffcf70" opacity="0.9"/>
+    <circle cx="860" cy="145" r="140" fill="url(#sunGlow)"/>
+    <circle cx="150" cy="80" r="1.8" fill="#fff" opacity="0.7"/>
+    <circle cx="320" cy="60" r="1.4" fill="#fff" opacity="0.6"/>
+    <circle cx="540" cy="95" r="2" fill="#fff" opacity="0.75"/>
+    <circle cx="1040" cy="75" r="1.6" fill="#fff" opacity="0.65"/>
+    <rect x="30" y="230" width="90" height="270" fill="url(#bldgFar)"/>
+    <rect x="145" y="185" width="110" height="315" fill="url(#bldgFar)"/>
+    <rect x="280" y="255" width="85" height="245" fill="url(#bldgFar)"/>
+    <rect x="395" y="165" width="125" height="335" fill="url(#bldgFar)"/>
+    <rect x="550" y="220" width="95" height="280" fill="url(#bldgFar)"/>
+    <rect x="675" y="195" width="115" height="305" fill="url(#bldgFar)"/>
+    <rect x="820" y="240" width="100" height="260" fill="url(#bldgFar)"/>
+    <rect x="950" y="175" width="120" height="325" fill="url(#bldgFar)"/>
+    <rect x="1095" y="235" width="85" height="265" fill="url(#bldgFar)"/>
+    <g fill="#ffd479" opacity="0.65">
+      <rect x="165" y="210" width="10" height="14"/><rect x="185" y="210" width="10" height="14"/><rect x="205" y="210" width="10" height="14"/>
+      <rect x="165" y="245" width="10" height="14"/><rect x="205" y="245" width="10" height="14"/>
+      <rect x="420" y="195" width="12" height="16"/><rect x="444" y="195" width="12" height="16"/><rect x="468" y="195" width="12" height="16"/>
+      <rect x="420" y="235" width="12" height="16"/><rect x="468" y="235" width="12" height="16"/>
+      <rect x="975" y="205" width="11" height="15"/><rect x="998" y="205" width="11" height="15"/><rect x="1021" y="205" width="11" height="15"/>
+    </g>
+    <rect x="0" y="290" width="115" height="210" fill="url(#bldgNear)"/>
+    <rect x="130" y="330" width="130" height="170" fill="url(#bldgNear)"/>
+    <rect x="295" y="280" width="110" height="220" fill="url(#bldgNear)"/>
+    <rect x="740" y="285" width="120" height="215" fill="url(#bldgNear)"/>
+    <rect x="890" y="320" width="135" height="180" fill="url(#bldgNear)"/>
+    <rect x="1055" y="275" width="145" height="225" fill="url(#bldgNear)"/>
+    <rect x="0" y="495" width="1200" height="105" fill="#181d26"/>
+    <rect x="0" y="538" width="1200" height="5" fill="#ffd447" opacity="0.8"/>
+    <path d="M90 495 Q95 430 85 385" stroke="#0b111a" stroke-width="7" fill="none"/>
+    <path d="M85 385 Q50 370 32 395 M85 385 Q65 358 45 362 M85 385 Q115 362 138 388 M85 385 Q105 355 128 360" stroke="#0b111a" stroke-width="5" stroke-linecap="round" fill="none"/>
+    <path d="M1110 495 Q1105 435 1118 390" stroke="#0b111a" stroke-width="7" fill="none"/>
+    <path d="M1118 390 Q1082 374 1064 398 M1118 390 Q1098 362 1078 366 M1118 390 Q1148 366 1170 392 M1118 390 Q1138 360 1160 365" stroke="#0b111a" stroke-width="5" stroke-linecap="round" fill="none"/>
+  </svg>
+
+  <div class="panel">
+    <div class="tag">BÜYÜK GÜNCELLEME · SÜRÜM v10</div>
+    <h1>SAN ANDREAS <span style="color:#ffd447">3D</span></h1>
+    <p>Banka soygunu, çok oyunculu oda bağlantısı, yeni araçlar, telefon menüsü, araç/karakter canı ve görünüm özelleştirme.</p>
+    <button id="play">OYUNA BAŞLA</button>
+    <button id="openCustomBtn" class="secondary">GÖRÜNÜM ÖZELLEŞTİRME</button>
+    <button id="openMpBtn" class="secondary">MULTIPLAYER BAĞLAN</button>
+    <button id="menuResetBtn" class="secondary">İLERLEMEYİ SIFIRLA</button>
+  </div>
+</div>
+
+<!-- Appearance Customization Modal -->
+<div id="customModal" class="overlayModal">
+  <div class="modalCard">
+    <h2>GÖRÜNÜM ÖZELLEŞTİRME</h2>
+    <div class="optRow">
+      <span class="optLabel">Karakter Tişört Rengi</span>
+      <div class="swatchGroup" id="shirtSwatches">
+        <button class="swatch active" data-shirt="#263f75" style="background:#263f75"></button>
+        <button class="swatch" data-shirt="#c92a2a" style="background:#c92a2a"></button>
+        <button class="swatch" data-shirt="#2b8a3e" style="background:#2b8a3e"></button>
+        <button class="swatch" data-shirt="#e67700" style="background:#e67700"></button>
+        <button class="swatch" data-shirt="#7048e8" style="background:#7048e8"></button>
+        <button class="swatch" data-shirt="#212529" style="background:#212529"></button>
+      </div>
+    </div>
+    <div class="optRow">
+      <span class="optLabel">Şapka / Aksesuar</span>
+      <div class="choiceGroup" id="hatChoices">
+        <button class="choiceBtn active" data-hat="none">Yok</button>
+        <button class="choiceBtn" data-hat="cap">Kasket</button>
+        <button class="choiceBtn" data-hat="visor">Güneş Gözlüğü</button>
+        <button class="choiceBtn" data-hat="bandana">Bandana</button>
+      </div>
+    </div>
+    <div class="optRow">
+      <span class="optLabel">Araç Modeli & Rengi</span>
+      <div class="choiceGroup" id="carModelChoices">
+        <button class="choiceBtn active" data-carmodel="sports">Spor Coupe</button>
+        <button class="choiceBtn" data-carmodel="suv">Arazi SUV</button>
+        <button class="choiceBtn" data-carmodel="muscle">Klasik Muscle</button>
+      </div>
+      <div class="swatchGroup" id="carColorSwatches" style="margin-top:7px">
+        <button class="swatch active" data-carcolor="#d62828" style="background:#d62828"></button>
+        <button class="swatch" data-carcolor="#1c7ed6" style="background:#1c7ed6"></button>
+        <button class="swatch" data-carcolor="#f59f00" style="background:#f59f00"></button>
+        <button class="swatch" data-carcolor="#2f9e44" style="background:#2f9e44"></button>
+        <button class="swatch" data-carcolor="#f8f9fa" style="background:#f8f9fa"></button>
+      </div>
+    </div>
+    <div class="modalActions">
+      <button id="saveCustomBtn" class="btnGold">KAYDET</button>
+      <button id="closeCustomBtn" class="btnGhost">KAPAT</button>
+    </div>
+  </div>
+</div>
+
+<!-- Multiplayer Connection Modal -->
+<div id="mpModal" class="overlayModal">
+  <div class="modalCard">
+    <h2>MULTIPLAYER BAĞLANTI</h2>
+    <p style="font-size:12px;color:#b8cde6;margin:0 0 8px">Oda kodu girerek diğer oyuncularla aynı haritada senkronize ol veya kendi oda kodunu üret.</p>
+    <div class="optRow">
+      <span class="optLabel">Oyuncu Adı</span>
+      <input id="mpNickInput" type="text" maxlength="14" value="Oyuncu_v10">
+    </div>
+    <div class="optRow">
+      <span class="optLabel">Oda Kodu</span>
+      <input id="mpRoomInput" type="text" maxlength="16" value="SA3D-V10">
+    </div>
+    <div id="mpModalStatus" style="font-size:11.5px;color:#ffd447;margin-top:6px">Durum: Bağlı değil</div>
+    <div class="modalActions">
+      <button id="mpConnectBtn" class="btnGold">ODAYA BAĞLAN</button>
+      <button id="mpDisconnectBtn" class="btnGhost">BAĞLANTIYI KES</button>
+      <button id="closeMpBtn" class="btnGhost">KAPAT</button>
+    </div>
+  </div>
+</div>
+
+<div id="deathScreen">
+  <div class="panel">
+    <h1>ÖLDÜN!</h1>
+    <p>Polis ateşi altında canın tükendi.<br>Hastane masrafı: $50</p>
+    <button id="respawnBtn">YENİDEN DOĞ</button>
+    <button id="toMainMenuBtn" class="menuBtn">ANA MENÜYE DÖN</button>
+  </div>
+</div>
+
+<div id="damageFlash"></div>
+<div id="healFlash"></div>
+<div id="mpBadge">🌐 MP: Bağlı değil</div>
+<div id="robberyBarWrap">
+  <div id="robberyBarLabel">🏦 BANKA KASASI SOYULUYOR...</div>
+  <div id="robberyBarOuter"><div id="robberyBarInner"></div></div>
+</div>
+
+<!-- In-Game Smartphone -->
+<div id="phoneModal">
+  <div id="phoneTop">
+    <span>📱 SA-Phone v10</span>
+    <button id="phoneClose">✕</button>
+  </div>
+  <button class="phoneAppBtn" id="appCarSpawn">🚗 Yeni Araç Çağır (Ücretsiz)</button>
+  <button class="phoneAppBtn" id="appRepairCar">🔧 Aracı Tamir Et ($100)</button>
+  <button class="phoneAppBtn" id="appBankHint">🏦 Banka Konumunu Göster</button>
+  <button class="phoneAppBtn" id="appClearWanted">🚨 Rüşvet / Aranma Sil ($200)</button>
+  <div id="phoneStatus">Telefon hazır. Bir uygulama seçin.</div>
+</div>
+
+<div id="hud">
+  <div id="crosshair"><div class="dot"></div></div>
+  <div id="brand">SAN ANDREAS <span style="color:#ffd447">3D</span> <span style="font-size:11px;opacity:.75">v10</span></div>
+  <div id="stats">
+    💵 Para: $<span id="money">0</span><br>
+    🚶 Mod: <span id="mode">Yaya</span> · 🕒 <span id="timeClock">11:00</span><br>
+    🔫 Silah: <span id="weaponName">Tabanca</span><br>
+    🚨 Aranma: <span id="wanted">☆☆☆☆☆</span>
+    <div id="hpWrap"><div id="hpFill"></div><div id="hpText">CAN: 100 / 100</div></div>
+    <div id="carHpWrap"><div id="carHpFill"></div><div id="carHpText">ARAÇ CANI: 100 / 100</div></div>
+  </div>
+  <div id="mission">GÖREV 1<br>5 para paketi veya Banka Soygunu</div>
+  <div id="minimapWrap"><canvas id="minimap" width="104" height="104"></canvas></div>
+  <div id="hint">Yön tuşları: hareket · Ekranı sürükle · Banka sarı kasasına yaklaş</div>
+  <div id="dpad" aria-label="Yön tuşları">
+    <button class="dkey up" data-key="w">▲</button>
+    <button class="dkey left" data-key="a">◀</button>
+    <button class="dkey down" data-key="s">▼</button>
+    <button class
