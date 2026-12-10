@@ -23,6 +23,8 @@
   #robberyBarLabel{font-size:12px;color:#ffd447;margin-bottom:5px}
   #robberyBarOuter{width:100%;height:10px;background:#0a1118;border-radius:6px;overflow:hidden}
   #robberyBarInner{width:0%;height:100%;background:linear-gradient(90deg,#f59f00,#ffd447);transition:width 0.1s}
+  #fsBtn{position:fixed;top:12px;right:126px;background:#111d30cc;color:#ffd447;border:1px solid #ffd44788;border-radius:10px;padding:6px 10px;font-size:11px;font-weight:900;cursor:pointer;z-index:10;pointer-events:auto;text-shadow:none}
+  #fsBtn:active{background:#ffd447;color:#141b26}
   #mpBadge{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:#0f2438cc;border:1px solid #4cc9f088;color:#90e0ef;padding:4px 11px;border-radius:999px;font-size:11px;font-weight:800;display:none;z-index:4}
 
   /* Phone Overlay */
@@ -165,6 +167,7 @@
     <button id="play">OYUNA BAŞLA</button>
     <button id="openCustomBtn" class="secondary">GÖRÜNÜM ÖZELLEŞTİRME</button>
     <button id="openMpBtn" class="secondary">MULTIPLAYER BAĞLAN</button>
+    <button id="menuFsBtn" class="secondary">⛶ TAM EKRAN MODU</button>
     <button id="menuResetBtn" class="secondary">İLERLEMEYİ SIFIRLA</button>
   </div>
 </div>
@@ -249,6 +252,8 @@
 <div id="damageFlash"></div>
 <div id="healFlash"></div>
 <div id="mpBadge">🌐 MP: Bağlı değil</div>
+<button id="fsBtn" title="Tam Ekran">⛶ TAM EKRAN</button>
+
 <div id="robberyBarWrap">
   <div id="robberyBarLabel">🏦 BANKA KASASI SOYULUYOR...</div>
   <div id="robberyBarOuter"><div id="robberyBarInner"></div></div>
@@ -278,11 +283,4 @@
     <div id="hpWrap"><div id="hpFill"></div><div id="hpText">CAN: 100 / 100</div></div>
     <div id="carHpWrap"><div id="carHpFill"></div><div id="carHpText">ARAÇ CANI: 100 / 100</div></div>
   </div>
-  <div id="mission">GÖREV 1<br>5 para paketi veya Banka Soygunu</div>
-  <div id="minimapWrap"><canvas id="minimap" width="104" height="104"></canvas></div>
-  <div id="hint">Yön tuşları: hareket · Ekranı sürükle · Banka sarı kasasına yaklaş</div>
-  <div id="dpad" aria-label="Yön tuşları">
-    <button class="dkey up" data-key="w">▲</button>
-    <button class="dkey left" data-key="a">◀</button>
-    <button class="dkey down" data-key="s">▼</button>
-    <button class
+  <div id="mission">GÖREV 1<br>5 para paketi vey
